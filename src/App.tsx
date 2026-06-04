@@ -2,11 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   FaGithub, FaLinkedin, FaInstagram, FaMapMarkerAlt, 
   FaEnvelope, FaPhoneAlt, FaDownload, FaArrowUp, FaCheckCircle,
-  FaReact, FaNodeJs, FaPython, FaDatabase, FaAws, FaDocker, FaPaperPlane, FaBriefcase, FaHtml5, FaCss3Alt, FaJava,
-  FaHome, FaUserGraduate, FaCogs, FaBrain, FaProjectDiagram
+  FaReact, FaNodeJs, FaPython, FaDatabase, FaDocker, FaPaperPlane, FaBriefcase, FaHtml5, FaCss3Alt, FaJava,
+  FaHome, FaUserGraduate, FaCogs, FaBrain, FaProjectDiagram,
+  FaBars, FaTimes
 } from 'react-icons/fa';
-import { SiJavascript, SiTypescript, SiTensorflow, SiPytorch, SiScikitlearn, SiTailwindcss, SiNextdotjs, SiOpencv, SiExpress, SiMysql, SiSequelize, SiPostman, SiLinux, SiC } from 'react-icons/si';
-import { FiHome, FiBook, FiBriefcase, FiCode, FiFolder, FiMail } from 'react-icons/fi';
+import { SiJavascript, SiTypescript, SiTensorflow, SiTailwindcss, SiOpencv, SiExpress, SiMysql, SiSequelize, SiPostman, SiLinux, SiC } from 'react-icons/si';
 import emailjs from '@emailjs/browser';
 
 // --- DATA ---
@@ -112,10 +112,22 @@ function App() {
   const [showMoreProjects, setShowMoreProjects] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   
   const formRef = useRef<HTMLFormElement>(null);
   
   const isDesktop = window.innerWidth > 1024;
+  
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
   
   useEffect(() => {
     const handleScroll = () => {
@@ -184,6 +196,45 @@ function App() {
 
   return (
     <div className="app-container">
+      {/* MOBILE HEADER */}
+      <header className="mobile-header">
+        <div className="mobile-header-brand" onClick={scrollToTop}>
+          <span className="brand-name">Sameera M</span>
+          <span className="brand-dot"></span>
+        </div>
+        <button 
+          className="mobile-menu-toggle" 
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle Navigation"
+        >
+          {menuOpen ? <FaTimes /> : <FaBars />}
+        </button>
+      </header>
+
+      {/* MOBILE NAV DRAWER */}
+      <div className={`mobile-nav-drawer ${menuOpen ? 'open' : ''}`}>
+        <div className="mobile-nav-links">
+          {navItems.map(item => (
+            <button 
+              key={item.id}
+              className={`mobile-nav-btn ${activeSection === item.id ? 'active' : ''}`}
+              onClick={() => {
+                scrollToSection(item.id);
+                setMenuOpen(false);
+              }}
+            >
+              <span className="mobile-nav-icon">{item.icon}</span>
+              <span className="mobile-nav-label">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* MOBILE MENU OVERLAY */}
+      {menuOpen && (
+        <div className="mobile-menu-overlay" onClick={() => setMenuOpen(false)} />
+      )}
+
       {/* LEFT PANEL */}
       <div className="left-panel">
         <div className="left-panel-content" key={activeSection}>
